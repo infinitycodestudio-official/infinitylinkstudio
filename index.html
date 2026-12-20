@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Infinity LinkStudio</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Smart Link • Smart QR Code">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<style>
+:root{
+  --bg:#eceeff;--surface:#fff;--ink:#14143c;--muted:#5b5c85;--line:#d5d8f5;
+  --accent:#3524f0;--accent-ink:#fff;--pop:#d4ff3a;--danger:#c0262d;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0f1030;--surface:#191a4a;--ink:#eef0ff;--muted:#a3a5d6;--line:#2c2e6b;
+    --accent:#8f84ff;--accent-ink:#0f1030;--pop:#d4ff3a;--danger:#ff8a8f;color-scheme:dark;
+  }
+}
+*{box-sizing:border-box}
+html{height:100%}
+body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font:16px/1.5 "Instrument Sans",system-ui,sans-serif;
+  padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+.wrap{max-width:640px;margin:0 auto;padding:20px 16px 48px}
+header{display:flex;align-items:center;gap:12px;margin:8px 0 22px}
+.mark{width:48px;height:48px;border-radius:14px;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;
+  font:800 30px/1 "Bricolage Grotesque",sans-serif;box-shadow:4px 4px 0 var(--pop)}
+h1{font:800 26px/1.1 "Bricolage Grotesque",sans-serif;margin:0;letter-spacing:-.01em}
+.tag{margin:2px 0 0;color:var(--muted);font-size:14px}
+.tabs{display:flex;gap:6px;background:var(--surface);border:1.5px solid var(--line);border-radius:14px;padding:5px;margin-bottom:16px}
+.tabs button{flex:1;border:0;background:none;color:var(--muted);font:600 15px "Instrument Sans",sans-serif;padding:11px 8px;border-radius:10px;cursor:pointer}
+.tabs button[aria-selected="true"]{background:var(--accent);color:var(--accent-ink)}
+.card{background:var(--surface);border:1.5px solid var(--line);border-radius:18px;padding:18px}
+label{display:block;font-weight:600;font-size:14px;margin:14px 0 6px}
+label:first-child{margin-top:0}
+input[type=text],input[type=url],textarea{width:100%;font:16px "Instrument Sans",sans-serif;color:var(--ink);background:var(--bg);
+  border:1.5px solid var(--line);border-radius:12px;padding:12px 13px}
+textarea{resize:vertical;min-height:72px}
+input:focus,textarea:focus,button:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:12px;padding:13px 18px;
+  font:600 16px "Instrument Sans",sans-serif;cursor:pointer;background:var(--accent);color:var(--accent-ink);text-decoration:none}
+.btn.alt{background:var(--bg);color:var(--ink);border:1.5px solid var(--line)}
+.btn.full{width:100%;margin-top:18px}
+.btn[disabled]{opacity:.6;cursor:wait}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.row .btn{flex:1;min-width:110px}
+.out{margin-top:16px;padding:14px;border-radius:14px;background:var(--bg);border:1.5px dashed var(--accent)}
+.short{display:block;white-space:nowrap;overflow-x:auto;font:600 18px/1.4 "Instrument Sans",sans-serif;color:var(--ink);padding-bottom:2px;user-select:all}
+.hint{font-size:13px;color:var(--muted);margin:6px 0 0}
+.err{color:var(--danger);font-weight:600;font-size:14px;margin:10px 0 0;min-height:1.2em}
+.range{display:flex;align-items:center;gap:12px}
+.range input{flex:1;accent-color:var(--accent)}
+.range output{min-width:44px;text-align:right;font-weight:600}
+.colors{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.colors div{display:flex;align-items:center;gap:8px;font-size:14px}
+.colors input{width:48px;height:40px;border:1.5px solid var(--line);border-radius:10px;background:none;padding:2px}
+.stage{margin-top:16px;display:none}
+.stage canvas{width:100%;height:auto;border-radius:16px;border:1.5px solid var(--line);background:#fff;display:block}
+.photo-row{display:flex;gap:12px;align-items:center}
+.photo-row img{width:56px;height:56px;border-radius:12px;object-fit:cover;border:1.5px solid var(--line);display:none}
+details{margin-top:14px}
+summary{cursor:pointer;font-weight:600}
+[hidden]{display:none!important}
+footer{text-align:center;color:var(--muted);font-size:13px;margin-top:28px}
+/* landing */
+.land{text-align:center;padding:34px 18px}
+.land h2{font:800 22px/1.2 "Bricolage Grotesque",sans-serif;margin:16px 0 4px}
+.land .dom{display:inline-block;background:var(--bg);border-radius:999px;padding:5px 14px;font-weight:600;font-size:14px;margin:8px 0;word-break:break-all}
+.spin{width:30px;height:30px;border-radius:50%;border:4px solid var(--line);border-top-color:var(--accent);margin:18px auto 0}
+@media (prefers-reduced-motion:no-preference){.spin{animation:sp .8s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="mark" aria-hidden="true">∞</div>
+    <div>
+      <h1>Infinity LinkStudio</h1>
+      <p class="tag">Smart Link • Smart QR Code</p>
+    </div>
+  </header>
+
+  <!-- Landing: shown when someone opens a smart link -->
+  <section id="landing" hidden>
+    <div class="card land">
+      <div class="mark" style="margin:0 auto" aria-hidden="true">∞</div>
+      <h2 id="lTitle">Opening…</h2>
+      <div class="dom" id="lDom"></div>
+      <div class="spin" id="lSpin" aria-hidden="true"></div>
+      <div class="row" id="lRow" hidden>
+        <a class="btn" id="lGo" href="#" rel="noopener noreferrer">Open now</a>
+      </div>
+    </div>
+  </section>
+
+  <main id="studio">
+    <div class="tabs" role="tablist">
+      <button role="tab" id="tabLink" aria-selected="true" aria-controls="paneLink">Smart Link</button>
+      <button role="tab" id="tabQR" aria-selected="false" aria-controls="paneQR">Smart QR Code</button>
+    </div>
+
+    <!-- Smart Link -->
+    <section class="card" id="paneLink" role="tabpanel" aria-labelledby="tabLink">
+      <label for="url">Your normal link</label>
+      <input type="url" id="url" inputmode="url" placeholder="https://youtube.com/watch?v=..." autocomplete="off">
+      <label for="alias">Custom name (optional)</label>
+      <input type="text" id="alias" maxlength="30" placeholder="my-channel" autocomplete="off" autocapitalize="none">
+      <p class="hint">5 to 30 letters, numbers or underscores. Leave empty for an automatic name.</p>
+      <button class="btn full" id="mkLink" type="button">Create smart link</button>
+      <p class="err" id="errLink" role="alert"></p>
+      <div class="out" id="outLink" hidden>
+        <code class="short" id="smart"></code>
+        <p class="hint" id="note2"></p>
+        <div class="row">
+          <button class="btn" id="copy" type="button">Copy link</button>
+          <button class="btn alt" id="toQR" type="button">Make QR code</button>
+          <a class="btn alt" id="test" target="_blank" rel="noopener">Test it</a>
+        </div>
+        <p class="hint">Opens straight in the app (YouTube, Instagram, WhatsApp and more) instead of the in-app browser.</p>
+      </div>
+    </section>
+
+    <!-- Smart QR -->
+    <section class="card" id="paneQR" role="tabpanel" aria-labelledby="tabQR" hidden>
+      <label for="qtext">Link or text</label>
+      <textarea id="qtext" placeholder="https://example.com"></textarea>
+
+      <label for="photo">Photo (optional)</label>
+      <div class="photo-row">
+        <img id="thumb" alt="Chosen photo">
+        <input type="file" id="photo" accept="image/*">
+      </div>
+      <p class="hint">Only your photo shows. The code is hidden inside it. Without a photo you get a normal QR code.</p>
+
+      <details>
+        <summary>Style</summary>
+        <label for="pow">Scan strength</label>
+        <div class="range"><input type="range" id="pow" min="0" max="100" value="55"><output id="powO">55%</output></div>
+        <p class="hint">Higher scans more easily. Lower keeps the photo cleaner. Start at 55% or more.</p>
+        <label>Colors</label>
+        <div class="colors">
+          <div><input type="color" id="fg" value="#14143c" aria-label="Corner color"><span>Corners</span></div>
+          <div><input type="color" id="bg" value="#ffffff" aria-label="Border color"><span>Border</span></div>
+        </div>
+      </details>
+
+      <button class="btn full" id="mkQR" type="button">Create QR code</button>
+      <p class="err" id="errQR" role="alert"></p>
+      <div class="stage" id="stage">
+        <canvas id="cv" width="1024" height="1024" aria-label="Generated QR code"></canvas>
+        <div class="row">
+          <button class="btn" id="dl" type="button">Download PNG</button>
+        </div>
+        <p class="hint">Test the scan with another phone before you print or share. If it fails, raise the scan strength.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer>Infinity LinkStudio</footer>
+</div>
+
+<script>
+(function(){
+  var $=function(s){return document.querySelector(s)};
+
+  /* Paste your Firebase Realtime Database URL between the quotes (no slash at the end).
+     Example: https://my-project-default-rtdb.firebaseio.com */
+  var DB_URL='https://infinity-link-studio-default-rtdb.firebaseio.com';
+
+  function norm(u){
+    u=(u||'').trim(); if(!u) return null;
+    if(!/^[a-z][a-z0-9+.-]*:/i.test(u)) u='https://'+u;
+    try{var x=new URL(u);return /^https?:$/.test(x.protocol)?x.href:null}catch(e){return null}
+  }
+  function baseUrl(){return location.href.split('#')[0].split('?')[0].replace(/\/\/[0-9a-f]{24}--/,'//')}
+  function longLink(u){return baseUrl()+'#u='+encodeURIComponent(u)}
+
+  /* =====================================================
+     LANDING: opens the real app / external browser at once
+     ===================================================== */
+  var APPS={
+    'youtube.com':'com.google.android.youtube','youtu.be':'com.google.android.youtube',
+    'instagram.com':'com.instagram.android','facebook.com':'com.facebook.katana','fb.com':'com.facebook.katana','fb.watch':'com.facebook.katana',
+    'x.com':'com.twitter.android','twitter.com':'com.twitter.android','t.me':'org.telegram.messenger','telegram.me':'org.telegram.messenger',
+    'wa.me':'com.whatsapp','whatsapp.com':'com.whatsapp','linkedin.com':'com.linkedin.android','spotify.com':'com.spotify.music',
+    'tiktok.com':'com.zhiliaoapp.musically','snapchat.com':'com.snapchat.android','pinterest.com':'com.pinterest',
+    'reddit.com':'com.reddit.frontpage','amazon.in':'in.amazon.mShop.android.shopping','amazon.com':'com.amazon.mShop.android.shopping',
+    'flipkart.com':'com.flipkart.android','play.google.com':'com.android.vending','netflix.com':'com.netflix.mediaclient',
+    'discord.com':'com.discord','discord.gg':'com.discord','maps.app.goo.gl':'com.google.android.apps.maps','github.com':'com.github.android'
+  };
+  function pkgFor(host){
+    host=host.replace(/^(www|m|mobile|web)\./,'');
+    for(var k in APPS){ if(host===k||host.slice(-k.length-1)==='.'+k) return APPS[k]; }
+    return null;
+  }
+  function iosScheme(u){
+    var x=new URL(u),h=x.hostname.replace(/^(www|m)\./,''),p=x.pathname.split('/').filter(Boolean);
+    if(h==='youtube.com') return 'youtube://'+x.hostname+x.pathname+x.search;
+    if(h==='youtu.be'&&p[0]) return 'youtube://www.youtube.com/watch?v='+p[0]+(x.search?'&'+x.search.slice(1):'');
+    if(h==='instagram.com'&&p[0]&&['p','reel','reels','tv','stories','explore','accounts'].indexOf(p[0])<0) return 'instagram://user?username='+encodeURIComponent(p[0]);
+    if(h==='wa.me'&&p[0]) return 'whatsapp://send?phone='+encodeURIComponent(p[0])+(x.searchParams.get('text')?'&text='+encodeURIComponent(x.searchParams.get('text')):'');
+    if(h==='t.me'&&p[0]) return 'tg://resolve?domain='+encodeURIComponent(p[0]);
+    return null;
+  }
+  function openIt(u){
+    var UA=navigator.userAgent,x=new URL(u);
+    var android=/Android/i.test(UA),ios=/iPhone|iPad|iPod/i.test(UA);
+    var inApp=/Instagram|FBAN|FBAV|FB_IAB|Snapchat|musical_ly|BytedanceWebview|TikTok|Line\/|LinkedInApp|Pinterest|Twitter|; wv\)/i.test(UA);
+    if(android){
+      var pkg=pkgFor(x.hostname);
+      if(!pkg&&inApp) pkg='com.android.chrome';
+      if(pkg){
+        var path=x.hostname+x.pathname+x.search;
+        location.href='intent://'+path+'#Intent;scheme='+x.protocol.replace(':','')+';package='+pkg+';S.browser_fallback_url='+encodeURIComponent(u)+';end';
+        return;
+      }
+    }else if(ios){
+      var sc=iosScheme(u);
+      if(sc){ location.href=sc; return; }
+    }
+    location.replace(u);
+  }
+  function startLanding(u){
+    $('#studio').hidden=true; $('#landing').hidden=false;
+    $('#lDom').textContent=new URL(u).hostname;
+    $('#lGo').href=u;
+    $('#lGo').onclick=function(e){e.preventDefault();openIt(u)};
+    openIt(u);
+    setTimeout(function(){ $('#lTitle').textContent='Tap to continue'; $('#lSpin').hidden=true; $('#lRow').hidden=false },1600);
+  }
+  function landing(){
+    var m=/^#u=(.+)$/.exec(location.hash);
+    if(m){
+      var u; try{u=norm(decodeURIComponent(m[1]))}catch(e){u=null}
+      if(!u) return false;
+      startLanding(u); return true;
+    }
+    var c=/^#([A-Za-z0-9_]{4,30})$/.exec(location.hash);
+    if(c&&DB_URL){
+      $('#studio').hidden=true; $('#landing').hidden=false;
+      fetch(DB_URL+'/l/'+c[1]+'.json').then(function(r){return r.json()}).then(function(v){
+        var u=norm(v); if(!u) throw 0; startLanding(u);
+      }).catch(function(){ $('#lTitle').textContent='Link not found'; $('#lSpin').hidden=true; });
+      return true;
+    }
+    return false;
+  }
+  if(landing()) return;
+
+  /* ---------- tabs ---------- */
+  function tab(which){
+    var q=which==='qr';
+    $('#tabLink').setAttribute('aria-selected',!q); $('#tabQR').setAttribute('aria-selected',q);
+    $('#paneLink').hidden=q; $('#paneQR').hidden=!q;
+  }
+  $('#tabLink').onclick=function(){tab('link')}; $('#tabQR').onclick=function(){tab('qr')};
+
+  /* =====================================================
+     SMART LINK: one short line
+     ===================================================== */
+  var lastSmart='';
+  function rnd(n){
+    var a='abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789',o='',b=new Uint8Array(n);
+    crypto.getRandomValues(b); for(var i=0;i<n;i++) o+=a[b[i]%a.length]; return o;
+  }
+  function ownShorten(u,alias){
+    var tries=0;
+    function put(code){
+      return fetch(DB_URL+'/l/'+code+'.json',{method:'PUT',body:JSON.stringify(u)}).then(function(r){
+        if(r.ok) return {url:baseUrl()+'#'+code};
+        if(alias) return {err:'that name is already taken or not allowed'};
+        if(++tries<5) return put(rnd(6));
+        return {url:null};
+      });
+    }
+    return put(alias||rnd(6)).catch(function(){return {url:null}});
+  }
+  function jsonp(host,params){
+    return new Promise(function(res){
+      var cb='isgd_'+Math.random().toString(36).slice(2),sc=document.createElement('script'),done=false;
+      function end(v){if(done)return;done=true;try{delete window[cb]}catch(e){window[cb]=undefined}sc.remove();res(v)}
+      window[cb]=function(j){end(j)};
+      sc.onerror=function(){end(null)};
+      setTimeout(function(){end(null)},8000);
+      sc.src=host+'/create.php?format=json&callback='+cb+params;
+      document.head.appendChild(sc);
+    });
+  }
+  function shorten(long,alias){
+    var why=[];
+    var p='&url='+encodeURIComponent(long)+(alias?'&shorturl='+encodeURIComponent(alias):'');
+    function gd(h){return function(){return jsonp(h,p).then(function(j){
+      if(j&&j.shorturl) return j.shorturl;
+      if(alias&&j&&j.errormessage) throw {alias:j.errormessage};
+      why.push(h.replace('https://','')+': '+(j&&j.errormessage?j.errormessage:'no reply'));
+      return null;
+    })}}
+    var chain=[gd('https://is.gd'),gd('https://v.gd')];
+    if(!alias){
+      chain.push(function(){return fetch('https://cleanuri.com/api/v1/shorten',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'url='+encodeURIComponent(long)})
+        .then(function(r){return r.json()}).then(function(j){if(j.result_url)return j.result_url;why.push('cleanuri: '+(j.error||'no reply'));return null})
+        .catch(function(){why.push('cleanuri: blocked');return null})});
+      chain.push(function(){return fetch('https://spoo.me/',{method:'POST',headers:{'Accept':'application/json','Content-Type':'application/x-www-form-urlencoded'},body:'url='+encodeURIComponent(long)})
+        .then(function(r){return r.json()}).then(function(j){if(j.short_url)return j.short_url;why.push('spoo.me: no reply');return null})
+        .catch(function(){why.push('spoo.me: blocked');return null})});
+    }
+    var i=0;
+    function next(){
+      if(i>=chain.length) return Promise.resolve({url:null,why:why});
+      return chain[i++]().then(function(u){return u?{url:u}:next()},function(e){return e&&e.alias?{err:e.alias}:next()});
+    }
+    return next();
+  }
+  $('#mkLink').onclick=function(){
+    var u=norm($('#url').value),err=$('#errLink'),btn=this,alias=$('#alias').value.trim(),note=$('#note2');
+    err.textContent=''; note.textContent=''; $('#outLink').hidden=true;
+    if(!u){err.textContent='Enter a valid link that starts with http or https.';return}
+    if(alias&&!/^[A-Za-z0-9_]{5,30}$/.test(alias)){err.textContent='Custom name: 5 to 30 letters, numbers or underscores.';return}
+    btn.disabled=true; btn.textContent='Creating…';
+    var long=longLink(u);
+    (DB_URL?ownShorten(u,alias).then(function(r){return (r.url||r.err)?r:shorten(long,alias)}):shorten(long,alias)).then(function(r){
+      btn.disabled=false; btn.textContent='Create smart link';
+      if(r.err){err.textContent='Could not use that name: '+r.err;return}
+      lastSmart=r.url||long;
+      $('#smart').textContent=lastSmart; $('#test').href=lastSmart; $('#outLink').hidden=false;
+      if(!r.url&&r.why) note.textContent='Short link services did not respond ('+r.why.join('; ')+'). This direct link works the same, only longer.';
+    });
+  };
+  $('#copy').onclick=function(){
+    var b=this; function ok(){b.textContent='Copied';setTimeout(function(){b.textContent='Copy link'},1500)}
+    function fb(){var t=document.createElement('textarea');t.value=lastSmart;document.body.appendChild(t);t.select();try{document.execCommand('copy');ok()}catch(e){}t.remove()}
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(lastSmart).then(ok,fb)}else fb();
+  };
+  $('#toQR').onclick=function(){$('#qtext').value=lastSmart;tab('qr');$('#qtext').focus()};
+
+  /* =====================================================
+     SMART QR: photo only, code hidden inside the photo
+     ===================================================== */
+  var img=null;
+  $('#pow').oninput=function(){$('#powO').textContent=this.value+'%'};
+  $('#photo').onchange=function(){
+    var f=this.files&&this.files[0]; if(!f){img=null;$('#thumb').style.display='none';return}
+    var r=new FileReader();
+    r.onload=function(){var i=new Image();i.onload=function(){img=i;$('#thumb').src=r.result;$('#thumb').style.display='block'};i.src=r.result};
+    r.readAsDataURL(f);
+  };
+  function alignPos(n){
+    var v=(n-17)/4; if(v<2) return [];
+    var cnt=Math.floor(v/7)+2,last=n-7,step=v===32?26:Math.ceil((last-6)/(cnt-1)/2)*2,a=[6];
+    var arr=[];for(var k=0;k<cnt-1;k++)arr.push(last-k*step);arr.push(6);
+    return arr;
+  }
+  function drawQR(text){
+    var qr=qrcode(0,'H'); qr.addData(text); qr.make();
+    var n=qr.getModuleCount(),cv=$('#cv'),ctx=cv.getContext('2d'),S=cv.width,m=3,cell=S/(n+2*m);
+    var fg=$('#fg').value,bg=$('#bg').value,pow=(+$('#pow').value)/100;
+    ctx.fillStyle=bg; ctx.fillRect(0,0,S,S);
+    var x0=Math.round(m*cell),size=Math.round(n*cell);
+
+    /* module type map: 0 data, 1 finder, 2 timing/alignment */
+    var type=[],r,c;
+    for(r=0;r<n;r++){type[r]=[];for(c=0;c<n;c++){
+      type[r][c]=((r<8&&c<8)||(r<8&&c>=n-8)||(r>=n-8&&c<8))?1:((r===6||c===6)?2:0);
+    }}
+    var ap=alignPos(n);
+    ap.forEach(function(pr){ap.forEach(function(pc){
+      var corner=(pr===6&&pc===6)||(pr===6&&pc===n-7)||(pr===n-7&&pc===6);
+      if(corner) return;
+      for(var dr=-2;dr<=2;dr++)for(var dc=-2;dc<=2;dc++) type[pr+dr][pc+dc]=2;
+    })});
+
+    if(!img){
+      for(r=0;r<n;r++)for(c=0;c<n;c++){
+        ctx.fillStyle=qr.isDark(r,c)?fg:bg;
+        ctx.fillRect((c+m)*cell,(r+m)*cell,cell+.6,cell+.6);
+      }
+      $('#stage').style.display='block'; return;
+    }
+
+    /* 1) photo, cover-fit into the code area */
+    var s=Math.min(img.width,img.height),sx=(img.width-s)/2,sy=(img.height-s)/2;
+    ctx.drawImage(img,sx,sy,s,s,x0,x0,size,size);
+
+    /* 2) measure the photo's local brightness around every module, then lift light modules
+          and dim dark modules by a small steady amount. Colors and detail of the photo stay. */
+    var d0=28+pow*50,id=ctx.getImageData(x0,x0,size,size),d=id.data,W=size,px,py,i;
+    var sum=new Float32Array(n*n),cnt=new Float32Array(n*n);
+    for(py=0;py<W;py++){
+      var r0=Math.min(n-1,Math.floor(py/cell));
+      for(px=0;px<W;px++){
+        var c0=Math.min(n-1,Math.floor(px/cell)); i=(py*W+px)*4;
+        sum[r0*n+c0]+=.299*d[i]+.587*d[i+1]+.114*d[i+2]; cnt[r0*n+c0]++;
+      }
+    }
+    var mean=new Float32Array(n*n);
+    for(r=0;r<n;r++)for(c=0;c<n;c++){
+      var sa=0,na=0;
+      for(var ja=-1;ja<=1;ja++)for(var jb=-1;jb<=1;jb++){
+        var r2=r+ja,c2=c+jb; if(r2<0||c2<0||r2>=n||c2>=n) continue;
+        var kk=r2*n+c2; if(cnt[kk]){sa+=sum[kk]/cnt[kk];na++}
+      }
+      mean[r*n+c]=na?sa/na:128;
+    }
+    function soft(e){e=e<0?0:(e>1?1:e);return 1-e*e*(3-2*e)}
+    for(py=0;py<W;py++){
+      var rr=Math.floor(py/cell); if(rr>=n) continue;
+      var fy=py/cell-rr-.5;
+      for(px=0;px<W;px++){
+        var cc=Math.floor(px/cell); if(cc>=n) continue;
+        var t=type[rr][cc]; if(t===1) continue;
+        var fx=px/cell-cc-.5,dist=Math.max(Math.abs(fx),Math.abs(fy)),dd=d0,w;
+        if(t===2){dd=d0+12;w=soft((dist-.30)/.20)}else{w=soft((dist-.20)/.22)}
+        if(w<=0) continue;
+        var base=mean[rr*n+cc],dt=base-dd,lt=base+dd;
+        if(dt<0){lt-=dt;dt=0}
+        if(lt>255){dt-=lt-255;lt=255;if(dt<0)dt=0}
+        i=(py*W+px)*4;
+        var R=d[i],G=d[i+1],B=d[i+2],Y=.299*R+.587*G+.114*B,nr=R,ng=G,nb=B;
+        if(qr.isDark(rr,cc)){
+          if(Y>dt){var f=dt/Math.max(Y,1);nr=R*f;ng=G*f;nb=B*f}
+        }else if(Y<lt){
+          var f2=Math.min(lt/Math.max(Y,1),6);
+          nr=Math.min(255,R*f2);ng=Math.min(255,G*f2);nb=Math.min(255,B*f2);
+          var Y2=.299*nr+.587*ng+.114*nb;
+          if(Y2<lt){var tt=(lt-Y2)/(255-Y2);nr+=(255-nr)*tt;ng+=(255-ng)*tt;nb+=(255-nb)*tt}
+        }
+        d[i]=R+(nr-R)*w; d[i+1]=G+(ng-G)*w; d[i+2]=B+(nb-B)*w;
+      }
+    }
+    ctx.putImageData(id,x0,x0);
+
+    /* 3) three corner squares, solid so every scanner finds the code */
+    for(r=0;r<n;r++)for(c=0;c<n;c++){
+      if(type[r][c]!==1) continue;
+      ctx.fillStyle=qr.isDark(r,c)?fg:bg;
+      var xa=Math.round((c+m)*cell),ya=Math.round((r+m)*cell);
+      ctx.fillRect(xa,ya,Math.round((c+m+1)*cell)-xa,Math.round((r+m+1)*cell)-ya);
+    }
+    $('#stage').style.display='block';
+  }
+  $('#mkQR').onclick=function(){
+    var t=$('#qtext').value.trim(),err=$('#errQR'); err.textContent='';
+    if(!t){err.textContent='Enter a link or some text first.';return}
+    if(t.length>800){err.textContent='This is too long for a QR code. Use a shorter link.';return}
+    if(typeof qrcode==='undefined'){err.textContent='QR engine did not load. Check your internet and try again.';return}
+    try{drawQR(t)}catch(e){err.textContent='Could not create the QR code. Try shorter text.'}
+  };
+  $('#dl').onclick=function(){
+    $('#cv').toBlob(function(b){
+      var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='infinity-linkstudio-qr.png';
+      document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href)},2000);
+    },'image/png');
+  };
+})();
+</script>
+</body>
+</html>
